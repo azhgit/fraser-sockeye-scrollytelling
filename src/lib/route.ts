@@ -1,16 +1,17 @@
 import { curveCatmullRom, line } from "d3";
 
 /**
- * A schematic route, not a map: from the ocean at the bottom, up the river in three bends, then right to the
+ * A schematic route, not a map: from the ocean at the bottom left, up the river in three bends, then right to the
  * spawning grounds. The last two points share a y, so the fish ends swimming level, facing right like the hero fish.
  * The whole route is short enough to sit inside one screen, so the visitor sees the entire swim.
  */
 const POINTS: [number, number][] = [
-  [260, 470],
-  [130, 390],
-  [390, 300],
-  [150, 210],
-  [360, 130],
+  [50, 470],
+  [220, 420],
+  [110, 340],
+  [330, 290],
+  [200, 200],
+  [390, 150],
   [440, 70],
   [510, 70],
   [570, 70],

@@ -20,24 +20,24 @@ for (const [name, viewport] of [
 test.describe("on a laptop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("the fish follows the scroll, swims level at the end, and swims back when you scroll up", async ({ page }) => {
+  test("the fish swims the whole route by itself, from the bottom left to the top right, ending level", async ({ page }) => {
     await page.goto("/");
     // Waiting at the ocean. Poll: the start pose is only set once the page has hydrated, which is slow on CI.
-    await expect.poll(() => fishTransform(page)).toMatch(/^translate\(260 470\)/);
+    await expect.poll(() => fishTransform(page)).toMatch(/^translate\(50 470\)/);
 
-    const figureTop = await page.locator("#journey figure").evaluate((e) => e.getBoundingClientRect().top + scrollY);
-    const at = async (screenShare: number) => {
-      await page.evaluate((y) => window.scrollTo(0, y), figureTop - 900 * screenShare);
-      await page.waitForTimeout(500);
-      return (await fishTransform(page))!;
-    };
-    const middle = await at(0.3);
-    expect(middle).not.toMatch(/^translate\(260 470\)/); // part-way along
-    expect(middle).not.toMatch(FINAL);
-
-    expect(await at(0)).toMatch(FINAL); // finished, level, facing right
-    expect(await at(0.3)).toBe(middle); // scrolling back puts it where it was
-    expect(await at(0.9)).toMatch(/^translate\(260 470\)/);
+    await page.locator("#journey figure").scrollIntoViewIfNeeded();
+    const seen = new Set<string>();
+    await expect
+      .poll(
+        async () => {
+          const t = (await fishTransform(page))!;
+          seen.add(t.replace(/(\d+\.\d)\d+/g, "$1"));
+          return FINAL.test(t);
+        },
+        { timeout: 12_000, intervals: [200] },
+      )
+      .toBe(true);
+    expect(seen.size).toBeGreaterThan(5); // it moved through many positions on the way, it did not jump
   });
 
   test("the heading scrolls with the page and is not held in place", async ({ page }) => {
