@@ -68,7 +68,7 @@ export default function CuMap({ token, units, selectedId, onSelect, onFail }: Pr
   }, [units]);
 
   // Mapbox reads the container size when the window changes, but a pinned or resized parent can change it later.
-  // Watching the container itself keeps the canvas the same size as it (found in the task 7c spike).
+  // Watching the container itself keeps the canvas the same size as it. (Without this, a map inside a pinned section kept its old size after a window resize.)
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;

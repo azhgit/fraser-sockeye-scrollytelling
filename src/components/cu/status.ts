@@ -2,8 +2,8 @@ import type { CuStatus } from "../../../scripts/lib/cuSeries";
 
 /**
  * How each status looks and reads. The colors are a diverging set: warm for low, neutral for mid, cool for high.
- * They passed the dataviz palette checks that apply to a diverging set on the map's dark surface: the worst
- * color-blind distance between neighbours is 13.6 (target 8 or more), and each is at least 3:1 against the surface.
+ * They were checked for a diverging set on the map's dark surface: the worst color-blind distance between
+ * neighbouring colors is 13.6 (target 8 or more), and each is at least 3:1 against the surface.
  * The map needs hex values, so the same values are also CSS tokens in globals.css (--status-low and so on).
  * Status is never carried by color alone: the legend, the list, and the panel all say it in words.
  */

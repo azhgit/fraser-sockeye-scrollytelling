@@ -43,8 +43,12 @@ next-env.d.ts
 # raw datasets (300 MB, not committed)
 /data/raw/
 
-# design review screenshots
-/.impeccable/review/
+# local tooling and design-review files: kept on this machine only
+/AGENTS.md
+/PRODUCT.md
+/skills-lock.json
+/.agents/
+/.impeccable/
 
 # test output
 /test-results/
