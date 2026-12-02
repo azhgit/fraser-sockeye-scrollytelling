@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   title: "Wild Swings: Fraser Sockeye, 1950–2024",
   description:
     "A scroll-driven look at 75 years of Fraser River sockeye salmon counts. An independent demo built from public data.",
+  authors: [{ name: "Andrew Huang", url: "https://azhgit.github.io/" }],
+  openGraph: {
+    title: "Wild Swings: Fraser Sockeye, 1950–2024",
+    description: "A scroll-driven look at 75 years of Fraser River sockeye salmon counts, built from public data.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
