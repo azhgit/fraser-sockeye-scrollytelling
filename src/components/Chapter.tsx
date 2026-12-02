@@ -8,6 +8,8 @@ type Props = {
   layout?: "split" | "full";
   /** Pin on desktop while scrolling through the chapter. Narrow screens always stack. */
   pin?: boolean;
+  /** Keep the narration in view on desktop while a tall visual scrolls past. */
+  stickyNarration?: boolean;
   /** The narration, as paragraphs. */
   children: ReactNode;
   /** Chart, map, or artwork. Added by later tasks. */
@@ -15,7 +17,15 @@ type Props = {
 };
 
 /** One chapter of the story. Layout lives here; scroll behavior lives in ChapterShell. */
-export function Chapter({ id, title, layout = "split", pin = false, children, visual }: Props) {
+export function Chapter({
+  id,
+  title,
+  layout = "split",
+  pin = false,
+  stickyNarration = false,
+  children,
+  visual,
+}: Props) {
   const headingId = `${id}-title`;
   return (
     <ChapterShell id={id} headingId={headingId} pin={pin}>
@@ -23,11 +33,16 @@ export function Chapter({ id, title, layout = "split", pin = false, children, vi
         className={
           "mx-auto w-full max-w-[88rem] grid gap-12 " +
           (layout === "split"
-            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
+            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] " +
+              (stickyNarration ? "lg:items-start" : "lg:items-center")
             : "")
         }
       >
-        <div className="max-w-(--measure)">
+        <div
+          className={
+            "max-w-(--measure) " + (stickyNarration ? "lg:sticky lg:top-[26svh]" : "")
+          }
+        >
           <h2 id={headingId} className="display text-h2 text-ink">
             {title}
           </h2>

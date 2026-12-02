@@ -1,5 +1,8 @@
 import { Chapter } from "@/components/Chapter";
+import { HeroFish } from "@/components/HeroFish";
+import { RouteMap } from "@/components/RouteMap";
 import { TrendChart } from "@/components/TrendChart";
+import { ROUTE_VIEWBOX, routeEnd, routePath } from "@/lib/route";
 import { dataset, lowestYears, nf, peakYear } from "@/lib/data";
 
 export default function Home() {
@@ -14,17 +17,29 @@ export default function Home() {
 
   return (
     <main className="bg-linear-to-b from-water-0 via-water-1 via-35% to-water-3">
-      <header className="flex min-h-svh flex-col justify-end px-(--gutter) pb-[clamp(3rem,10vh,7rem)]">
-        <div className="mx-auto w-full max-w-[88rem]">
+      <header className="relative flex min-h-svh flex-col justify-end overflow-hidden px-(--gutter) pb-[clamp(3rem,10vh,7rem)]">
+        <HeroFish />
+        <div className="relative mx-auto w-full max-w-[88rem]">
           <h1 className="display text-display max-w-[14ch] text-ink">Wild swings, and recent lows</h1>
           <p className="mt-6 max-w-(--measure) text-ink-muted">
             Fraser River sockeye return in a four-year rhythm. This is what {years.length} years of
             monitoring shows.
           </p>
+          <div className="mt-10 flex items-center gap-3 text-small text-ink-faint" aria-hidden="true">
+            <span className="relative h-10 w-px overflow-hidden bg-rule">
+              <span className="scroll-cue-line absolute inset-0 bg-ink-faint" />
+            </span>
+            Scroll
+          </div>
         </div>
       </header>
 
-      <Chapter id="journey" title="Home is upriver">
+      <Chapter
+        id="journey"
+        title="Home is upriver"
+        stickyNarration
+        visual={<RouteMap d={routePath} end={routeEnd} viewBox={ROUTE_VIEWBOX} />}
+      >
         <p>
           Sockeye spend most of their lives in the Pacific. Every few years they swim back up the
           Fraser River to the streams where they hatched.
