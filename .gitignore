@@ -45,3 +45,7 @@ next-env.d.ts
 
 # design review screenshots
 /.impeccable/review/
+
+# test output
+/test-results/
+/playwright-report/

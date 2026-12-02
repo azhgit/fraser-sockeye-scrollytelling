@@ -65,6 +65,7 @@ export function PeakBars({ years, peakYears, lowYears, scopeNote }: Props) {
                 </span>
               ) : null}
               <span
+                data-testid="bar"
                 className="block w-full max-w-6 rounded-t-[4px] group-hover:brightness-125 group-focus-visible:brightness-125"
                 style={{
                   background: isPeak ? "var(--salmon)" : "var(--mark)",
