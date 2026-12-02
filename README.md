@@ -37,7 +37,7 @@ This table shows where each part of the stack is in the code.
 | Mapbox GL JS and React Map GL | [`src/components/cu/CuMap.tsx`](src/components/cu/CuMap.tsx). The map is downloaded only when you scroll near it ([`CuMapLoader.tsx`](src/components/cu/CuMapLoader.tsx)), because the library is about 500 KB compressed. |
 | Headless CMS and content modelling | Copy lives in [`content/`](content) as MDX with typed metadata, and is loaded by [`src/lib/content.ts`](src/lib/content.ts). A CMS such as Strapi would replace the loader and leave the components alone. |
 | Structured data and data pipelines | Node and TypeScript scripts in [`scripts/`](scripts) turn a 300 MB CSV into three small files. |
-| Accessibility and performance | Reduced-motion support, a table version of every data chart, a keyboard-operable list that does everything the map does, and an automated axe scan. Fonts and the map were measured and trimmed. See [`docs/decisions.md`](docs/decisions.md). |
+| Accessibility and performance | Reduced-motion support, a table version of every data chart, a keyboard-operable list that does everything the map does, and an automated axe scan. Fonts and the map were measured and trimmed. |
 | Testing, version control, documentation, CI | Vitest unit tests, Playwright browser tests, a GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), and a written record of every decision. |
 
 ## Data and credits
@@ -53,13 +53,12 @@ This table shows where each part of the stack is in the code.
 
 **What the numbers are not.** They are the sum of 58 monitored streams, not the total Fraser sockeye population. A conservation unit's circle often rests on a single stream (15 of 23 do), so it describes that stream, not the whole unit. The page says so next to the map.
 
-Details of every data decision are in [`docs/data-findings.md`](docs/data-findings.md) and [`docs/decisions.md`](docs/decisions.md).
 
 ## How this was built
 
 ### Decisions made by Andrew Huang
 
-Each of these was either set by him in [`docs/plan.md`](docs/plan.md) or put to him as a question with a recommendation, and he chose. They are recorded, with the reasons, in [`docs/decisions.md`](docs/decisions.md).
+These are the choices that shaped the project, and Andrew Huang made each of them.
 
 - **The subject and the scope:** a one-page scrolling story about Fraser sockeye, with a map as the one stretch goal. Recharts, Lottie and a real CMS were left out.
 - **How to handle the data:** the 70% coverage rule above, over two alternatives.
@@ -137,7 +136,7 @@ The browser tests use the Chrome you have installed. The map tests need the Mapb
 
 ```
 content/            the words, as MDX with typed metadata
-docs/               plan, data findings, and a record of every decision
+docs/images/        the screenshots used in this README
 e2e/                Playwright browser tests
 public/data/        the three small data files the page reads
 scripts/            Node and TypeScript data pipeline, with unit tests

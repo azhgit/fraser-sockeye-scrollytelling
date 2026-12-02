@@ -49,3 +49,7 @@ next-env.d.ts
 # test output
 /test-results/
 /playwright-report/
+
+# working notes: kept on this machine only. The screenshots in docs/images stay.
+/docs/*
+!/docs/images/
