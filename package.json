@@ -10,7 +10,8 @@
     "test": "vitest run",
     "build:data": "tsx scripts/build-data.ts",
     "test:e2e": "playwright test",
-    "build:cu": "tsx scripts/build-cu-geojson.ts"
+    "build:cu": "tsx scripts/build-cu-geojson.ts",
+    "build:cu-series": "tsx scripts/build-cu-series.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -9,6 +9,8 @@ const rec = (over: Partial<RawRecord> = {}): RawRecord => ({
   streamid: "1001",
   Year: "1999",
   MAX_ESTIMATE: "1200",
+  Y_LAT: "54.5",
+  X_LONGT: "-125.25",
   ...over,
 });
 
@@ -22,6 +24,8 @@ describe("parseNuSedsRows", () => {
         streamId: "1001",
         year: 1999,
         estimate: 1200,
+        lon: -125.25,
+        lat: 54.5,
       },
     ]);
   });
@@ -48,5 +52,15 @@ describe("parseNuSedsRows", () => {
   it("keeps an estimate of 0 as a real value", () => {
     const rows = parseNuSedsRows([rec({ MAX_ESTIMATE: "0" })]);
     expect(rows.map((r) => r.estimate)).toEqual([0]);
+  });
+
+  it("reads the stream's longitude and latitude as numbers", () => {
+    const [row] = parseNuSedsRows([rec({ Y_LAT: "54.5", X_LONGT: "-125.25" })]);
+    expect([row.lon, row.lat]).toEqual([-125.25, 54.5]);
+  });
+
+  it("keeps a record whose coordinates are NA or empty, and leaves its position unknown", () => {
+    const rows = parseNuSedsRows([rec({ Y_LAT: "NA", X_LONGT: "NA" }), rec({ Y_LAT: "", X_LONGT: "" })]);
+    expect(rows.map((r) => [r.lon, r.lat])).toEqual([[null, null], [null, null]]);
   });
 });

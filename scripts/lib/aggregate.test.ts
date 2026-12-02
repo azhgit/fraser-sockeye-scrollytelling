@@ -8,6 +8,8 @@ const row = (streamId: string, year: number, estimate: number): StreamYear => ({
   streamId,
   year,
   estimate,
+  lon: null,
+  lat: null,
 });
 
 // Rows for one stream with the same estimate in every year of [from, to].

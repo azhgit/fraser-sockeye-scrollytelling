@@ -11,19 +11,27 @@ export function aggregate(
   rows: StreamYear[],
   opts: AggregateOptions,
 ): { years: YearTotal[]; streamsIncluded: number } {
-  const inWindow = largestPerStreamYear(rows.filter((r) => r.year >= opts.fromYear));
-  const keep = streamsWithEnoughCoverage(inWindow, opts);
+  const kept = selectStreams(rows, opts);
 
   const byYear = new Map<number, YearTotal>();
-  for (const r of inWindow) {
-    if (!keep.has(r.streamId)) continue;
+  for (const r of kept) {
     const t = byYear.get(r.year) ?? { year: r.year, total: 0, streamCount: 0 };
     t.total += r.estimate;
     t.streamCount += 1;
     byYear.set(r.year, t);
   }
   const years = [...byYear.values()].sort((a, b) => a.year - b.year);
-  return { years, streamsIncluded: keep.size };
+  return { years, streamsIncluded: new Set(kept.map((r) => r.streamId)).size };
+}
+
+/**
+ * The rows every summary is built from: one row per stream and year (the largest), from `fromYear` on,
+ * and only for streams with data in at least `minCoverage` of those years.
+ */
+export function selectStreams(rows: StreamYear[], opts: AggregateOptions): StreamYear[] {
+  const inWindow = largestPerStreamYear(rows.filter((r) => r.year >= opts.fromYear));
+  const keep = streamsWithEnoughCoverage(inWindow, opts);
+  return inWindow.filter((r) => keep.has(r.streamId));
 }
 
 // The source can hold several rows for one stream in one year. Keep the largest.

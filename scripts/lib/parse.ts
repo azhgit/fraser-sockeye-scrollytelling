@@ -6,6 +6,9 @@ export type StreamYear = {
   streamId: string;
   year: number;
   estimate: number;
+  /** Where the stream is. Null when the source does not say. */
+  lon: number | null;
+  lat: number | null;
 };
 
 // The source CSV writes missing values as the string "NA".
@@ -30,6 +33,8 @@ export function parseNuSedsRows(records: Iterable<RawRecord>): StreamYear[] {
       streamId: r.streamid,
       year: Number(r.Year),
       estimate,
+      lon: toNumber(r.X_LONGT),
+      lat: toNumber(r.Y_LAT),
     });
   }
   return out;
