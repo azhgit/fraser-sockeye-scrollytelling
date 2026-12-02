@@ -45,7 +45,7 @@ export async function buildDataset(
 
 // Stream the file so a 300 MB CSV never sits in memory as one string.
 // Rows of other species are dropped here, before they pile up in memory.
-async function readRecords(csvPath: string): Promise<RawRecord[]> {
+export async function readRecords(csvPath: string): Promise<RawRecord[]> {
   const parser = createReadStream(csvPath).pipe(parse({ columns: true, bom: true }));
   const records: RawRecord[] = [];
   for await (const r of parser as AsyncIterable<RawRecord>) {
