@@ -7,7 +7,8 @@ test.describe("desktop", () => {
   test("plays the trend chart by itself when it comes into view, without holding the page still", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".pin-spacer")).toHaveCount(0); // nothing is pinned
-    expect(await progressOf(page, "#trend")).toBe(0); // waiting, not yet played
+    // Waiting, not yet played. Poll: the value is only set once the page has hydrated, which is slow on CI.
+    await expect.poll(() => progressOf(page, "#trend")).toBe(0);
 
     await page.locator("#trend").scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);

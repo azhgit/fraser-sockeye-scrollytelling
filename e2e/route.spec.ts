@@ -22,8 +22,8 @@ test.describe("on a laptop", () => {
 
   test("the fish follows the scroll, swims level at the end, and swims back when you scroll up", async ({ page }) => {
     await page.goto("/");
-    const start = await fishTransform(page);
-    expect(start).toMatch(/^translate\(260 470\)/); // waiting at the ocean
+    // Waiting at the ocean. Poll: the start pose is only set once the page has hydrated, which is slow on CI.
+    await expect.poll(() => fishTransform(page)).toMatch(/^translate\(260 470\)/);
 
     const figureTop = await page.locator("#journey figure").evaluate((e) => e.getBoundingClientRect().top + scrollY);
     const at = async (screenShare: number) => {
