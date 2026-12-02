@@ -42,3 +42,6 @@ next-env.d.ts
 
 # raw datasets (300 MB, not committed)
 /data/raw/
+
+# design review screenshots
+/.impeccable/review/

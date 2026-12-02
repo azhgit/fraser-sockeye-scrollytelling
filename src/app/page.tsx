@@ -1,69 +1,74 @@
-import Image from "next/image";
+import { Chapter } from "@/components/Chapter";
+import { dataset, lowestYears, nf, peakYear } from "@/lib/data";
 
 export default function Home() {
+  const { meta, years } = dataset;
+  const first = years[0].year;
+  const last = years[years.length - 1].year;
+  const [low1, low2] = lowestYears(dataset, 2);
+  const peak = peakYear(dataset);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="bg-linear-to-b from-water-0 via-water-1 via-35% to-water-3">
+      <header className="flex min-h-svh flex-col justify-end px-(--gutter) pb-[clamp(3rem,10vh,7rem)]">
+        <div className="mx-auto w-full max-w-[88rem]">
+          <h1 className="display text-display max-w-[14ch] text-ink">Wild swings, and recent lows</h1>
+          <p className="mt-6 max-w-(--measure) text-ink-muted">
+            Fraser River sockeye return in a four-year rhythm. This is what {years.length} years of
+            monitoring shows.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <Chapter id="journey" title="Home is upriver">
+        <p>
+          Sockeye spend most of their lives in the Pacific. Every few years they swim back up the
+          Fraser River to the streams where they hatched.
+        </p>
+      </Chapter>
+
+      <Chapter id="trend" layout="full" title={`${years.length} years of counts`}>
+        <p>
+          Each point is one year. It adds the largest estimate reported for each of{" "}
+          {meta.streamsIncluded} monitored streams, {first} to {last}.
+        </p>
+      </Chapter>
+
+      <Chapter id="low" title="The low point">
+        <p>
+          The biggest year was {peak.year}, at <span className="figures">{nf.format(peak.total)}</span>.
+          The two smallest were {low1.year} and {low2.year}, at{" "}
+          <span className="figures">{nf.format(low1.total)}</span> and{" "}
+          <span className="figures">{nf.format(low2.total)}</span>.
+        </p>
+      </Chapter>
+
+      <Chapter id="map" title="Where it happened">
+        <p>
+          Fraser sockeye are managed as conservation units (CUs), groups of fish that are
+          genetically distinct and live in different places.
+        </p>
+      </Chapter>
+
+      <footer className="px-(--gutter) pb-16 pt-[clamp(5rem,12vh,10rem)]">
+        <div className="mx-auto max-w-[88rem]">
+          <div className="max-w-(--measure)">
+            <h2 className="display text-h2 text-ink">About this data</h2>
+            <div className="mt-6 space-y-5 text-ink-muted">
+              <p>
+                Numbers are the sum of {meta.streamsIncluded} monitored streams with data in at least{" "}
+                {Math.round(meta.minCoverage * 100)}% of years since {meta.fromYear}. They are not
+                the total Fraser sockeye population. The count is the largest estimate reported for
+                each stream and year.
+              </p>
+              <p className="text-small text-ink-faint">{meta.citation}</p>
+              <p className="text-small text-ink-faint">
+                An independent demo. Not an official product of the Pacific Salmon Foundation.
+              </p>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </footer>
+    </main>
   );
 }

@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens for the Fraser sockeye scrollytelling page.
+ * World: a water column. The page gets darker as the visitor scrolls down.
+ * One accent (--salmon) is reserved for the fish and the data line that matters.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Water, shallow to deep. Never pure black. */
+  --water-0: oklch(0.31 0.06 212);
+  --water-1: oklch(0.25 0.055 224);
+  --water-2: oklch(0.2 0.05 234);
+  --water-3: oklch(0.15 0.042 244);
+
+  /* Text, tinted toward the water hue so it never reads as neutral gray. */
+  --ink: oklch(0.95 0.012 210);
+  --ink-muted: oklch(0.8 0.025 215);
+  --ink-faint: oklch(0.7 0.035 222);
+
+  /* The only accent. */
+  --salmon: oklch(0.7 0.17 40);
+
+  /* Chart marks that are not the story. */
+  --mark: oklch(0.68 0.06 225);
+  --rule: oklch(0.95 0.012 210 / 0.16);
+
+  /* Rhythm. */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --measure: 62ch;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-water-0: var(--water-0);
+  --color-water-1: var(--water-1);
+  --color-water-2: var(--water-2);
+  --color-water-3: var(--water-3);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-salmon: var(--salmon);
+  --color-mark: var(--mark);
+  --color-rule: var(--rule);
+
+  --font-display: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-source-serif), Georgia, "Times New Roman", serif;
+
+  /* Display stops at 6rem. Fluid between phone and wide desktop. */
+  --text-display: clamp(3rem, 1.6rem + 6.4vw, 6rem);
+  --text-display--line-height: 0.98;
+  --text-h2: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  --text-h2--line-height: 1.05;
+  --text-body: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--water-3);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headlines use the narrow end of the width axis at display sizes. */
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 82;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Numbers in charts and tables must line up. */
+.figures {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser surfaces, themed from the palette. */
+::selection {
+  background: var(--salmon);
+  color: var(--water-3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--salmon);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+html {
+  scrollbar-color: var(--ink-faint) var(--water-3);
+}
+
+a {
+  text-decoration-color: var(--ink-faint);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: var(--salmon);
 }
