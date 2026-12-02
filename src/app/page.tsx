@@ -1,4 +1,5 @@
 import { Chapter } from "@/components/Chapter";
+import { TrendChart } from "@/components/TrendChart";
 import { dataset, lowestYears, nf, peakYear } from "@/lib/data";
 
 export default function Home() {
@@ -7,6 +8,9 @@ export default function Home() {
   const last = years[years.length - 1].year;
   const [low1, low2] = lowestYears(dataset, 2);
   const peak = peakYear(dataset);
+  const scopeNote = `Sum of ${meta.streamsIncluded} monitored streams with data in at least ${Math.round(
+    meta.minCoverage * 100,
+  )}% of years since ${meta.fromYear}. Not the total Fraser sockeye population.`;
 
   return (
     <main className="bg-linear-to-b from-water-0 via-water-1 via-35% to-water-3">
@@ -27,7 +31,13 @@ export default function Home() {
         </p>
       </Chapter>
 
-      <Chapter id="trend" layout="full" pin title={`${years.length} years of counts`}>
+      <Chapter
+        id="trend"
+        layout="full"
+        pin
+        title={`${years.length} years of counts`}
+        visual={<TrendChart years={years} scopeNote={scopeNote} />}
+      >
         <p>
           Each point is one year. It adds the largest estimate reported for each of{" "}
           {meta.streamsIncluded} monitored streams, {first} to {last}.

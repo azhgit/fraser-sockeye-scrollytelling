@@ -1,7 +1,8 @@
 import raw from "../../public/data/fraser-sockeye.json";
+import type { YearTotal } from "../../scripts/lib/aggregate";
 import type { Dataset } from "../../scripts/lib/build";
 
-export type { Dataset };
+export type { Dataset, YearTotal };
 
 // The JSON is built by `npm run build:data`. Importing it here bundles the 4 KB file at build time.
 export const dataset: Dataset = raw;
