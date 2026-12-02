@@ -2,13 +2,14 @@
 
 import { useRef } from "react";
 import { useScrollTimeline } from "@/hooks/useScrollTimeline";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ScrollTrigger } from "@/lib/gsap";
 import { Salmon } from "./Salmon";
 
 type Props = {
   /** SVG path data, drawn from the ocean (bottom) to the spawning grounds (top). */
   d: string;
-  end: { x: number; y: number };
+  /** Where the route ends, and the angle the fish faces there. */
+  end: { x: number; y: number; angle: number };
   viewBox: { width: number; height: number };
 };
 
@@ -20,12 +21,14 @@ function fishTransform(x: number, y: number, angle: number) {
   return `translate(${x} ${y}) rotate(${angle}) scale(${FISH_SCALE} ${FISH_SCALE * flip}) translate(-100 -40)`;
 }
 
-/** How long the swim takes, in seconds. */
-const SWIM_SECONDS = 6;
+/** Where on the screen the fish should be when it starts and when it finishes, as a share of the screen height. */
+const START_AT = 0.9;
+const END_AT = 0.14;
 
 /**
- * A winding river route. When it comes into view, the line is drawn and the fish swims along it, once, by itself.
- * Nothing holds the page still while it plays, and the whole route fits on one screen.
+ * A winding river route. The fish swims as the visitor scrolls: the line is drawn and the fish moves along it,
+ * and scrolling back swims it back. Nothing holds the page still. The route fits on one screen, and the scroll
+ * range is chosen so the fish is on screen for the whole swim, from the ocean to the spawning grounds.
  * The server renders the finished state (full line, fish at the end), which is also what reduced-motion
  * and no-JS visitors see.
  */
@@ -33,7 +36,7 @@ export function RouteMap({ d, end, viewBox }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
   const fishRef = useRef<SVGGElement>(null);
-  const endPose = fishTransform(end.x, end.y, -90);
+  const endPose = fishTransform(end.x, end.y, end.angle);
 
   useScrollTimeline(wrapRef, () => {
     const path = lineRef.current;
@@ -54,20 +57,31 @@ export function RouteMap({ d, end, viewBox }: Props) {
     };
 
     place(0);
-    const state = { p: 0 };
-    let swim: gsap.core.Tween | undefined;
+
+    // Where a point of the route is on screen, measured from the top of the figure. This does not change as the page scrolls.
+    const svg = path.ownerSVGElement!;
+    const offsetFromFigureTop = (at: DOMPoint) => {
+      const p = svg.createSVGPoint();
+      p.x = at.x;
+      p.y = at.y;
+      return p.matrixTransform(svg.getScreenCTM()!).y - wrapRef.current!.getBoundingClientRect().top;
+    };
+    // Start swimming when the fish at the ocean is near the bottom of the screen. Finish when the fish at the
+    // spawning grounds is near the top. The figure's top edge is at that height on screen at those two moments.
+    const startTop = () => START_AT * window.innerHeight - offsetFromFigureTop(path.getPointAtLength(0));
+    const endTop = () =>
+      Math.min(END_AT * window.innerHeight - offsetFromFigureTop(path.getPointAtLength(total)), startTop() - 120);
+
     const trigger = ScrollTrigger.create({
       trigger: wrapRef.current,
-      start: "top 70%",
-      once: true,
-      onEnter: () => {
-        swim = gsap.to(state, { p: 1, duration: SWIM_SECONDS, ease: "power1.inOut", onUpdate: () => place(state.p) });
-      },
+      start: () => `top ${startTop()}px`,
+      end: () => `top ${endTop()}px`,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => place(self.progress),
     });
 
     return () => {
       trigger.kill();
-      swim?.kill();
       path.style.strokeDasharray = "";
       path.style.strokeDashoffset = "";
       fish.setAttribute("transform", endPose);
@@ -75,11 +89,11 @@ export function RouteMap({ d, end, viewBox }: Props) {
   });
 
   return (
-    <figure ref={wrapRef} className="mx-auto w-full max-w-[36rem]">
+    <figure ref={wrapRef} className="mx-auto w-full max-w-[38rem]">
       <svg
         viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
         role="img"
-        aria-label="A schematic route that winds from the Pacific Ocean at the bottom, up the Fraser River, to the spawning grounds at the top."
+        aria-label="A schematic route that winds from the Pacific Ocean at the bottom, up the Fraser River, then right to the spawning grounds."
         className="mx-auto block h-auto max-h-[72svh] w-full overflow-visible"
       >
         <path d={d} fill="none" stroke="var(--ink-faint)" strokeOpacity={0.35} strokeWidth={1.5} strokeLinecap="round" />
@@ -96,9 +110,9 @@ export function RouteMap({ d, end, viewBox }: Props) {
           <Salmon />
         </g>
         <g className="figures" fill="var(--ink-muted)" fontSize={14}>
-          <text x={300} y={504} textAnchor="middle">Pacific Ocean</text>
-          <text x={446} y={300}>Fraser River</text>
-          <text x={424} y={56}>Spawning grounds</text>
+          <text x={260} y={504} textAnchor="middle">Pacific Ocean</text>
+          <text x={408} y={304}>Fraser River</text>
+          <text x={520} y={40} textAnchor="middle">Spawning grounds</text>
         </g>
       </svg>
       <figcaption className="mt-3 text-small text-ink-faint">Schematic route, not to scale.</figcaption>

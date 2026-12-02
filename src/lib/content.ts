@@ -19,6 +19,8 @@ export type ChapterMeta = {
   title: string;
   visual?: VisualKey;
   layout?: "split" | "full";
+  /** Where the words sit beside the visual on a wide screen. */
+  align?: "center" | "start";
   /** Play once by itself when the chapter comes into view. */
   autoplay?: boolean;
   /** Follow the scroll position as the chapter passes through the viewport. */
@@ -65,6 +67,9 @@ function parseChapterMeta(raw: unknown, file: string): ChapterMeta {
   }
   if (m.layout !== undefined && m.layout !== "split" && m.layout !== "full") {
     fail(file, 'meta.layout must be "split" or "full".');
+  }
+  if (m.align !== undefined && m.align !== "center" && m.align !== "start") {
+    fail(file, 'meta.align must be "center" or "start".');
   }
   for (const flag of ["autoplay", "scrub"] as const) {
     if (m[flag] !== undefined && typeof m[flag] !== "boolean") fail(file, `meta.${flag} must be true or false.`);

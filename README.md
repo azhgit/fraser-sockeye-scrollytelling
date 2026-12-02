@@ -13,7 +13,7 @@ By [Andrew Huang](https://azhgit.github.io/).
 The page is one long scroll in six parts:
 
 1. **A salmon** swims into the first screen. The headline is the finding: the counts swing wildly, and recent years are low.
-2. **The route.** When it comes into view, a line is drawn up a winding river and a salmon swims along it. The whole route fits on one screen.
+2. **The route.** As you scroll, a line is drawn up a winding river and a salmon swims along it, ending level at the spawning grounds. Scrolling back swims it back. The whole route fits on one screen.
 3. **Year by year.** A line chart of the yearly count, drawn once by itself when the chapter comes into view.
 4. **Smaller peaks, a deeper low.** Counts peak every four years (2010, 2014, 2018, 2022), and each peak is smaller than the one before. 2019 and 2020 are the two lowest years in the series.
 5. **Where it happened.** A map with one circle per conservation unit (CU), showing how its last four years compare with its 1990–2020 average. Click a circle to see that unit's history.

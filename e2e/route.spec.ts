@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const FINAL = /^translate\(400 50\) rotate\(-90\)/; // the fish at the spawning grounds, facing straight up
+const FINAL = /^translate\(570 70\) rotate\(0\)/; // the fish at the spawning grounds, level and facing right
 const fishTransform = (page: import("@playwright/test").Page) =>
   page.locator("#journey figure svg g[transform]").getAttribute("transform");
 
@@ -20,24 +20,24 @@ for (const [name, viewport] of [
 test.describe("on a laptop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("the fish swims the whole route by itself when it comes into view", async ({ page }) => {
+  test("the fish follows the scroll, swims level at the end, and swims back when you scroll up", async ({ page }) => {
     await page.goto("/");
     const start = await fishTransform(page);
-    expect(start).toMatch(/^translate\(300 470\)/); // waiting at the ocean
+    expect(start).toMatch(/^translate\(260 470\)/); // waiting at the ocean
 
-    await page.locator("#journey figure").scrollIntoViewIfNeeded();
-    const seen = new Set<string>();
-    await expect
-      .poll(
-        async () => {
-          const t = (await fishTransform(page))!;
-          seen.add(t.replace(/(\d+\.\d)\d+/g, "$1"));
-          return FINAL.test(t);
-        },
-        { timeout: 12_000, intervals: [200] },
-      )
-      .toBe(true);
-    expect(seen.size).toBeGreaterThan(5); // it moved through many positions on the way, it did not jump
+    const figureTop = await page.locator("#journey figure").evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    const at = async (screenShare: number) => {
+      await page.evaluate((y) => window.scrollTo(0, y), figureTop - 900 * screenShare);
+      await page.waitForTimeout(500);
+      return (await fishTransform(page))!;
+    };
+    const middle = await at(0.3);
+    expect(middle).not.toMatch(/^translate\(260 470\)/); // part-way along
+    expect(middle).not.toMatch(FINAL);
+
+    expect(await at(0)).toMatch(FINAL); // finished, level, facing right
+    expect(await at(0.3)).toBe(middle); // scrolling back puts it where it was
+    expect(await at(0.9)).toMatch(/^translate\(260 470\)/);
   });
 
   test("the heading scrolls with the page and is not held in place", async ({ page }) => {

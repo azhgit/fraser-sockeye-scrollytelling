@@ -73,6 +73,7 @@ export default function Home() {
           title={meta.title}
           layout={meta.layout}
           autoplay={meta.autoplay}
+          align={meta.align}
           scrub={meta.scrub}
           visual={meta.visual ? visuals[meta.visual] : undefined}
         >
