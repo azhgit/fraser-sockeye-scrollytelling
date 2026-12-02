@@ -74,7 +74,9 @@ export function TrendChart({ years, scopeNote }: Props) {
   const pathLength = cumulative[cumulative.length - 1] || 1;
   const frac = (year: number) => cumulative[years.findIndex((d) => d.year === year)] / pathLength;
 
-  const xTicks = years.map((d) => d.year).filter((yr) => yr % 10 === 0);
+  // A year label is about 30px wide. When ten years are closer than 40px apart, label every twenty years instead.
+  const tickStep = (innerW * 10) / (last - first) < 40 ? 20 : 10;
+  const xTicks = years.map((d) => d.year).filter((yr) => (yr - first) % tickStep === 0);
   const yTicks = y.ticks(4);
 
   const active = activeIndex === null ? null : years[activeIndex];
@@ -99,6 +101,9 @@ export function TrendChart({ years, scopeNote }: Props) {
     }
   }
 
+  // The label hangs to the right of its leader. On a narrow screen it may use a little of the page gutter.
+  const narrow = innerW < 480;
+  const lowLabelX = Math.min(x(low.year) + (narrow ? 36 : 24), innerW + MARGIN.right + (narrow ? 14 : 0));
   const tipOnLeft = active ? x(active.year) > innerW * 0.6 : false;
 
   return (
@@ -167,19 +172,20 @@ export function TrendChart({ years, scopeNote }: Props) {
             <g style={revealAt(frac(low.year))}>
               <line x1={x(low.year)} x2={x(low.year)} y1={y(low.total) - 8} y2={innerH * 0.42} stroke="var(--ink-faint)" strokeWidth={1} />
               <circle cx={x(low.year)} cy={y(low.total)} r={5} fill="var(--salmon)" stroke="var(--water-1)" strokeWidth={2} />
-              {/* Two short lines, right-aligned beside the leader, so the label never reaches back over the peak. */}
+              {/* Two short lines, right-aligned beside the leader, so the label never reaches back over the peak.
+                  On a narrow screen the years are close together, so the label is smaller and sits flush with the plot's right edge. */}
               <text
-                x={Math.min(x(low.year) + 14, innerW + MARGIN.right - 2)}
+                x={lowLabelX}
                 y={innerH * 0.42 - 6}
                 textAnchor="end"
                 fill="var(--ink)"
-                fontSize={13}
+                fontSize={narrow ? 12 : 13}
                 className="figures"
               >
-                <tspan x={Math.min(x(low.year) + 14, innerW + MARGIN.right - 2)} dy="-1.25em">
+                <tspan x={lowLabelX} dy="-1.25em">
                   {low.year} low
                 </tspan>
-                <tspan x={Math.min(x(low.year) + 14, innerW + MARGIN.right - 2)} dy="1.25em">
+                <tspan x={lowLabelX} dy="1.25em">
                   {nf.format(low.total)}
                 </tspan>
               </text>

@@ -71,9 +71,26 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * While the headline font loads, the page shows a stand-in. next/font sizes its stand-in for the font's normal width,
+ * but headlines use the narrow end of the width axis, so the stand-in was about 22% too wide. On a slow connection
+ * the headline wrapped to three lines, then jumped to two when the real font arrived.
+ * This stand-in is Arial scaled to the narrow width: 105.43% (next/font's value) x 291.3 / 354.2 (measured widths of
+ * the same line in the real font and in next/font's stand-in) = 86.7%. The metric overrides are next/font's, divided
+ * by the same extra scale, so the lines keep their height. Re-measure if the headline font or its width changes.
+ */
+@font-face {
+  font-family: "Bricolage Narrow Fallback";
+  src: local("Arial");
+  size-adjust: 86.7%;
+  ascent-override: 107.3%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
+}
+
 /* Headlines use the narrow end of the width axis at display sizes. */
 .display {
-  font-family: var(--font-display);
+  font-family: "Bricolage Grotesque", "Bricolage Narrow Fallback", "Helvetica Neue", Arial, sans-serif;
   font-variation-settings: "wdth" 82;
   font-weight: 700;
   letter-spacing: -0.02em;

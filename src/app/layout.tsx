@@ -9,10 +9,11 @@ const bricolage = Bricolage_Grotesque({
   axes: ["opsz", "wdth"],
 });
 
+// No `opsz` axis here: this face sets body text near its default optical size, and the axis would add about 70 KB.
+// Bricolage keeps `opsz` because it sets the large headline.
 const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif",
   subsets: ["latin"],
-  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
