@@ -89,12 +89,12 @@ export function buildFacts(dataset: Dataset): Facts {
  * Stop the build when a chapter makes a claim the data does not support.
  * `claims` come from the chapter's MDX meta. The author must then fix the copy or the claim.
  */
-export function checkClaims(chapterTitle: string, claims: string[], facts: Facts): void {
+export function checkClaims(chapterTitle: string, claims: string[], facts: { claims: Record<string, boolean> }): void {
   for (const claim of claims) {
     if (!(claim in facts.claims)) {
       throw new Error(`Chapter "${chapterTitle}" makes an unknown claim "${claim}". Known claims: ${Object.keys(facts.claims).join(", ")}.`);
     }
-    if (!facts.claims[claim as ClaimId]) {
+    if (!facts.claims[claim]) {
       throw new Error(`Chapter "${chapterTitle}" claims "${claim}", but the data does not support it. Change the copy or remove the claim.`);
     }
   }

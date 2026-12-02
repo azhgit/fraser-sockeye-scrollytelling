@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import { Chapter } from "@/components/Chapter";
 import { HeroFish } from "@/components/HeroFish";
+import { CuExplorer } from "@/components/cu/CuExplorer";
 import { PeakBars } from "@/components/PeakBars";
 import { RouteMap } from "@/components/RouteMap";
 import { TrendChart } from "@/components/TrendChart";
 import { loadAbout, loadChapters, loadHero, type VisualKey } from "@/lib/content";
+import { boundaryIds } from "@/lib/boundaries";
+import { cuDataset } from "@/lib/cuData";
 import { dataset } from "@/lib/data";
 import { cycleOf } from "@/lib/facts";
 import { ROUTE_VIEWBOX, routeEnd, routePath } from "@/lib/route";
@@ -33,6 +36,14 @@ export default function Home() {
         peakYears={cycleYears}
         lowYears={lowYears}
         scopeNote={facts.text.scopeNote}
+      />
+    ),
+    cu: (
+      <CuExplorer
+        units={cuDataset.units}
+        meta={cuDataset.meta}
+        boundaryIds={boundaryIds()}
+        caption={`Each circle is one conservation unit, placed at the average position of its monitored streams. A unit's numbers come from streams with data in at least ${facts.text.coveragePct}% of years since ${facts.text.firstYear}.`}
       />
     ),
   };

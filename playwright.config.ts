@@ -1,4 +1,8 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "@playwright/test";
+
+// Read .env.local, so the tests know whether this machine has a Mapbox token. CI has none, and the map tests skip there.
+loadEnvConfig(process.cwd());
 
 const PORT = 3100;
 
@@ -12,6 +16,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     // On a laptop, use the installed Chrome. In CI, use the Chromium that `playwright install` fetches.
     channel: process.env.CI ? undefined : "chrome",
+    // A software renderer, so the map draws on a machine with no GPU, such as a CI runner.
+    launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },
   webServer: {
     // Test the production build, which is what visitors get. CI builds in an earlier step, so it only starts the server.

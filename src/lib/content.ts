@@ -5,10 +5,13 @@ import * as journey from "../../content/chapters/journey.mdx";
 import * as low from "../../content/chapters/low.mdx";
 import * as map from "../../content/chapters/map.mdx";
 import * as trend from "../../content/chapters/trend.mdx";
-import { checkClaims, type Facts } from "./facts";
+import { checkClaims } from "./facts";
+
+/** Anything with a `claims` table. The site facts and the test facts both fit. */
+type Facts = { claims: Record<string, boolean> };
 
 /** Which visual a chapter shows. The visuals are React components; the content only names one. */
-export type VisualKey = "route" | "trend" | "peaks";
+export type VisualKey = "route" | "trend" | "peaks" | "cu";
 
 export type ChapterMeta = {
   id: string;
@@ -30,7 +33,7 @@ export type SectionContent = { meta: SectionMeta; Body: ComponentType };
 
 type MdxModule = { default: ComponentType; meta?: unknown };
 
-const VISUALS: VisualKey[] = ["route", "trend", "peaks"];
+const VISUALS: VisualKey[] = ["route", "trend", "peaks", "cu"];
 
 function fail(file: string, problem: string): never {
   throw new Error(`content/${file}: ${problem}`);

@@ -1,5 +1,4 @@
-import { facts } from "@/lib/siteFacts";
-import type { FactId } from "@/lib/facts";
+import { facts, type FactId } from "@/lib/siteFacts";
 import { CountUp } from "./CountUp";
 
 /**

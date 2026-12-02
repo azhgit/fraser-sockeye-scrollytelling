@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import raw from "../public/data/fraser-sockeye.json";
+import cuRaw from "../public/data/cu-series.json";
 
 /** The real data the page was built from. Tests read expected values from here, not from the page. */
 export const years = raw.years;
@@ -16,3 +17,7 @@ export function collectErrors(page: Page) {
 
 export const progressOf = (page: Page, selector: string) =>
   page.evaluate((s) => Number(document.querySelector(s)!.getAttribute("style")?.match(/--p:\s*([\d.]+)/)?.[1] ?? NaN), selector);
+
+/** The per-CU data the map and the list were built from. */
+export const cuUnits = cuRaw.units;
+export const hasMapboxToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN);

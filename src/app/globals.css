@@ -23,6 +23,11 @@
   /* The only accent. */
   --salmon: oklch(0.7 0.17 40);
 
+  /* How a conservation unit compares with its own past. Same values as src/components/cu/status.ts, which the map needs as hex. */
+  --status-low: #f37344;
+  --status-mid: #abb2b6;
+  --status-high: #4087de;
+
   /* Chart marks that are not the story. */
   --mark: oklch(0.68 0.06 225);
   --rule: oklch(0.95 0.012 210 / 0.16);
@@ -42,6 +47,9 @@
   --color-ink-faint: var(--ink-faint);
   --color-salmon: var(--salmon);
   --color-mark: var(--mark);
+  --color-status-low: var(--status-low);
+  --color-status-mid: var(--status-mid);
+  --color-status-high: var(--status-high);
   --color-rule: var(--rule);
 
   --font-display: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
