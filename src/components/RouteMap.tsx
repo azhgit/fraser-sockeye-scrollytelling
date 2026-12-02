@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useScrollTimeline } from "@/hooks/useScrollTimeline";
-import { ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { Salmon } from "./Salmon";
 
 type Props = {
@@ -20,10 +20,14 @@ function fishTransform(x: number, y: number, angle: number) {
   return `translate(${x} ${y}) rotate(${angle}) scale(${FISH_SCALE} ${FISH_SCALE * flip}) translate(-100 -40)`;
 }
 
+/** How long the swim takes, in seconds. */
+const SWIM_SECONDS = 6;
+
 /**
- * A winding river route. As the visitor scrolls past, the line is drawn and the fish swims along it.
+ * A winding river route. When it comes into view, the line is drawn and the fish swims along it, once, by itself.
+ * Nothing holds the page still while it plays, and the whole route fits on one screen.
  * The server renders the finished state (full line, fish at the end), which is also what reduced-motion
- * and no-JS visitors see. With motion, the scroll takes over.
+ * and no-JS visitors see.
  */
 export function RouteMap({ d, end, viewBox }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -50,15 +54,20 @@ export function RouteMap({ d, end, viewBox }: Props) {
     };
 
     place(0);
+    const state = { p: 0 };
+    let swim: gsap.core.Tween | undefined;
     const trigger = ScrollTrigger.create({
       trigger: wrapRef.current,
       start: "top 70%",
-      end: "bottom 45%",
-      onUpdate: (self) => place(self.progress),
+      once: true,
+      onEnter: () => {
+        swim = gsap.to(state, { p: 1, duration: SWIM_SECONDS, ease: "power1.inOut", onUpdate: () => place(state.p) });
+      },
     });
 
     return () => {
       trigger.kill();
+      swim?.kill();
       path.style.strokeDasharray = "";
       path.style.strokeDashoffset = "";
       fish.setAttribute("transform", endPose);
@@ -66,12 +75,12 @@ export function RouteMap({ d, end, viewBox }: Props) {
   });
 
   return (
-    <figure ref={wrapRef} className="mx-auto w-full max-w-[30rem]">
+    <figure ref={wrapRef} className="mx-auto w-full max-w-[36rem]">
       <svg
         viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
         role="img"
         aria-label="A schematic route that winds from the Pacific Ocean at the bottom, up the Fraser River, to the spawning grounds at the top."
-        className="block h-auto w-full overflow-visible"
+        className="mx-auto block h-auto max-h-[72svh] w-full overflow-visible"
       >
         <path d={d} fill="none" stroke="var(--ink-faint)" strokeOpacity={0.35} strokeWidth={1.5} strokeLinecap="round" />
         <path
@@ -87,9 +96,9 @@ export function RouteMap({ d, end, viewBox }: Props) {
           <Salmon />
         </g>
         <g className="figures" fill="var(--ink-muted)" fontSize={14}>
-          <text x={240} y={1078} textAnchor="middle">Pacific Ocean</text>
-          <text x={186} y={636}>Fraser River</text>
-          <text x={318} y={46}>Spawning grounds</text>
+          <text x={300} y={504} textAnchor="middle">Pacific Ocean</text>
+          <text x={446} y={300}>Fraser River</text>
+          <text x={424} y={56}>Spawning grounds</text>
         </g>
       </svg>
       <figcaption className="mt-3 text-small text-ink-faint">Schematic route, not to scale.</figcaption>

@@ -4,20 +4,17 @@ import { progressOf } from "./helpers";
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("pins the trend chapter and drives --p from 0 to 1", async ({ page }) => {
+  test("plays the trend chart by itself when it comes into view, without holding the page still", async ({ page }) => {
     await page.goto("/");
-    const spacer = page.locator("#trend").locator("xpath=..");
-    await expect(spacer).toHaveClass(/pin-spacer/);
+    await expect(page.locator(".pin-spacer")).toHaveCount(0); // nothing is pinned
+    expect(await progressOf(page, "#trend")).toBe(0); // waiting, not yet played
 
-    const { start, vh } = await spacer.evaluate((el) => ({ start: el.getBoundingClientRect().top + scrollY, vh: innerHeight }));
-    const pinLength = 1.5 * vh; // the chapter pins for 150% of the viewport height
-
-    await page.evaluate((y) => scrollTo(0, y), start + pinLength * 0.5);
-    await expect.poll(() => progressOf(page, "#trend")).toBeCloseTo(0.5, 1);
-    expect((await page.locator("#trend").boundingBox())!.y).toBeCloseTo(0, 0); // held at the top while pinned
-
-    await page.evaluate((y) => scrollTo(0, y), start + pinLength + 300);
-    await expect.poll(() => progressOf(page, "#trend")).toBe(1);
+    await page.locator("#trend").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const y = await page.evaluate(() => scrollY);
+    // The visitor does not scroll again. It plays on its own clock.
+    await expect.poll(() => progressOf(page, "#trend"), { timeout: 12_000 }).toBe(1);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(2);
   });
 
   test("smooth scroll is on", async ({ page }) => {
@@ -29,21 +26,23 @@ test.describe("desktop", () => {
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("stacks the chapters: nothing is pinned and --p is left at its default", async ({ page }) => {
+  test("plays the trend chart by itself here too, and nothing is pinned", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     await page.locator("#trend").scrollIntoViewIfNeeded();
-    expect(await progressOf(page, "#trend")).toBeNaN(); // no inline value: the CSS default of 1 applies
+    await expect.poll(() => progressOf(page, "#trend"), { timeout: 12_000 }).toBe(1);
   });
 });
 
 test.describe("reduced motion", () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 
-  test("turns smooth scroll, pinning, and the hero animation off", async ({ page }) => {
+  test("turns smooth scroll and the hero animation off, and shows the finished chart", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/lenis/);
-    await expect(page.locator(".pin-spacer")).toHaveCount(0);
     expect(await page.locator(".fish-swim").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    expect(await page.locator(".fish-wave").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await page.locator("#trend").scrollIntoViewIfNeeded();
+    expect(await progressOf(page, "#trend")).toBeNaN(); // never touched: the CSS default of 1 shows the whole chart
   });
 });

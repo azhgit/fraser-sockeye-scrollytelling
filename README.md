@@ -13,8 +13,8 @@ By [Andrew Huang](https://azhgit.github.io/).
 The page is one long scroll in six parts:
 
 1. **A salmon** swims into the first screen. The headline is the finding: the counts swing wildly, and recent years are low.
-2. **The route.** A line is drawn up a winding river as you scroll, and a salmon swims along it.
-3. **Year by year.** A line chart of the yearly count, drawn as the chapter scrolls past.
+2. **The route.** When it comes into view, a line is drawn up a winding river and a salmon swims along it. The whole route fits on one screen.
+3. **Year by year.** A line chart of the yearly count, drawn once by itself when the chapter comes into view.
 4. **Smaller peaks, a deeper low.** Counts peak every four years (2010, 2014, 2018, 2022), and each peak is smaller than the one before. 2019 and 2020 are the two lowest years in the series.
 5. **Where it happened.** A map with one circle per conservation unit (CU), showing how its last four years compare with its 1990–2020 average. Click a circle to see that unit's history.
 6. **About the data.** What the numbers are, and what they are not.
@@ -32,7 +32,7 @@ This table shows where each part of the stack is in the code.
 | Technology | Where it is |
 |---|---|
 | React, Next.js, TypeScript, Tailwind CSS | App Router, Server and Client Components. Design tokens are in [`src/app/globals.css`](src/app/globals.css). |
-| GSAP, ScrollTrigger, Lenis | [`src/components/SmoothScroll.tsx`](src/components/SmoothScroll.tsx) runs Lenis on the GSAP ticker. [`src/hooks/useScrollTimeline.ts`](src/hooks/useScrollTimeline.ts) skips animation for reduced motion. [`src/components/ChapterShell.tsx`](src/components/ChapterShell.tsx) pins a chapter and writes its progress to a CSS variable. [`src/components/RouteMap.tsx`](src/components/RouteMap.tsx) and [`src/components/CountUp.tsx`](src/components/CountUp.tsx) use ScrollTrigger directly. |
+| GSAP, ScrollTrigger, Lenis | [`src/components/SmoothScroll.tsx`](src/components/SmoothScroll.tsx) runs Lenis on the GSAP ticker. [`src/hooks/useScrollTimeline.ts`](src/hooks/useScrollTimeline.ts) skips animation for reduced motion. [`src/components/ChapterShell.tsx`](src/components/ChapterShell.tsx) plays a chapter's animation once when it comes into view, or follows the scroll, and writes its progress to a CSS variable. [`src/components/RouteMap.tsx`](src/components/RouteMap.tsx) and [`src/components/CountUp.tsx`](src/components/CountUp.tsx) use ScrollTrigger directly. |
 | D3 and SVG | [`src/components/TrendChart.tsx`](src/components/TrendChart.tsx) and [`src/components/cu/CuSeriesChart.tsx`](src/components/cu/CuSeriesChart.tsx) are custom charts. The salmon is exact SVG geometry ([`Salmon.tsx`](src/components/Salmon.tsx)). The route curve is computed with D3 ([`src/lib/route.ts`](src/lib/route.ts)). |
 | Mapbox GL JS and React Map GL | [`src/components/cu/CuMap.tsx`](src/components/cu/CuMap.tsx). The map is downloaded only when you scroll near it ([`CuMapLoader.tsx`](src/components/cu/CuMapLoader.tsx)), because the library is about 500 KB compressed. |
 | Headless CMS and content modelling | Copy lives in [`content/`](content) as MDX with typed metadata, and is loaded by [`src/lib/content.ts`](src/lib/content.ts). A CMS such as Strapi would replace the loader and leave the components alone. |
@@ -74,7 +74,7 @@ Some of the work was finding things that were wrong:
 
 - A first version of the per-unit numbers treated a year with no data as zero, which made a unit with no recent data look like it had collapsed. It now leaves the year out.
 - Reading an empty coordinate as a number gives `0`, which would put a stream in the Gulf of Guinea. A test found this.
-- A map inside a pinned element did not resize with the window. The cause was found and fixed.
+- A map did not resize with the window when its parent changed size after the window did. The cause was found and fixed.
 - On a slow connection the headline wrapped to three lines, then jumped to two when its font arrived. The stand-in font was measured and corrected.
 
 ### How correctness was checked
@@ -82,7 +82,7 @@ Some of the work was finding things that were wrong:
 - **Unit tests** cover the data logic: parsing, the coverage rule, the per-unit summaries, the join to the map outlines, and the facts the copy uses.
 - **Page text is checked at build time.** Chapters list the claims they make, such as "each peak is smaller than the last". If the data stops supporting a claim, the build fails.
 - **The figures were recomputed independently** straight from the raw CSV, and cross-checked: the yearly totals of all units add up to the national total in every year.
-- **Browser tests** check the pinning, reduced motion, chart values, keyboard use, and that the map is not downloaded until needed. An axe scan checks for accessibility problems.
+- **Browser tests** check the animations that play by themselves, reduced motion, chart values, keyboard use, and that the map is not downloaded until needed. An axe scan checks for accessibility problems.
 - **Tests were tested.** Features were broken on purpose to confirm a test fails. This found a test that could never fail, and it was fixed.
 
 ## Run it locally

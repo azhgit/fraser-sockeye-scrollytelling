@@ -148,14 +148,21 @@ a:hover {
 
 /* Motion is opt-out: everything below is off for visitors who ask for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
+  /* The fish arrives on three layers so each can move on its own clock:
+     .fish-swim carries it in from the left and slows it to a stop,
+     .fish-wave rolls it up and down like a swimmer in a current, with the roll dying out as it settles,
+     .fish-bob then drifts it gently once it has arrived. */
   .fish-swim {
-    animation: swim-in 3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: swim-in 3.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .fish-wave {
+    animation: swim-wave 3.8s linear both;
   }
   .fish-bob {
-    animation: bob 5s ease-in-out 3s infinite alternate;
+    animation: bob 5s ease-in-out 3.8s infinite alternate;
   }
   .fish-tail {
-    animation: wag 1.1s ease-in-out infinite alternate;
+    animation: wag 0.9s ease-in-out infinite alternate;
   }
   .scroll-cue-line {
     animation: cue 2.4s ease-in-out infinite;
@@ -166,6 +173,60 @@ a:hover {
   from {
     transform: translateX(-80vw);
   }
+}
+
+/* A damped sine, written out as 48 steps: 3.5 rolls that start 38px high and settle to 0 at the end.
+   The tilt follows the slope of the roll. Generated, not tuned by hand. */
+@keyframes swim-wave {
+  0% { transform: translateY(0.00px) rotate(13.00deg); }
+  2.08% { transform: translateY(16.28px) rotate(11.37deg); }
+  4.17% { transform: translateY(28.28px) rotate(7.52deg); }
+  6.25% { transform: translateY(33.83px) rotate(2.35deg); }
+  8.33% { transform: translateY(32.21px) rotate(-3.03deg); }
+  10.42% { transform: translateY(24.22px) rotate(-7.51deg); }
+  12.5% { transform: translateY(11.90px) rotate(-10.23deg); }
+  14.58% { transform: translateY(-1.96px) rotate(-10.74deg); }
+  16.67% { transform: translateY(-14.45px) rotate(-9.05deg); }
+  18.75% { transform: translateY(-23.14px) rotate(-5.63deg); }
+  20.83% { transform: translateY(-26.54px) rotate(-1.28deg); }
+  22.92% { transform: translateY(-24.35px) rotate(3.06deg); }
+  25% { transform: translateY(-17.45px) rotate(6.51deg); }
+  27.08% { transform: translateY(-7.61px) rotate(8.43deg); }
+  29.17% { transform: translateY(2.96px) rotate(8.52deg); }
+  31.25% { transform: translateY(12.03px) rotate(6.89deg); }
+  33.33% { transform: translateY(17.91px) rotate(4.00deg); }
+  35.42% { transform: translateY(19.68px) rotate(0.50deg); }
+  37.5% { transform: translateY(17.35px) rotate(-2.83deg); }
+  39.58% { transform: translateY(11.77px) rotate(-5.34deg); }
+  41.67% { transform: translateY(4.38px) rotate(-6.58deg); }
+  43.75% { transform: translateY(-3.13px) rotate(-6.39deg); }
+  45.83% { transform: translateY(-9.22px) rotate(-4.94deg); }
+  47.92% { transform: translateY(-12.81px) rotate(-2.63deg); }
+  50% { transform: translateY(-13.44px) rotate(-0.00deg); }
+  52.08% { transform: translateY(-11.30px) rotate(2.38deg); }
+  54.17% { transform: translateY(-7.18px) rotate(4.04deg); }
+  56.25% { transform: translateY(-2.15px) rotate(4.73deg); }
+  58.33% { transform: translateY(2.65px) rotate(4.39deg); }
+  60.42% { transform: translateY(6.24px) rotate(3.21deg); }
+  62.5% { transform: translateY(8.06px) rotate(1.53deg); }
+  64.58% { transform: translateY(7.99px) rotate(-0.24deg); }
+  66.67% { transform: translateY(6.33px) rotate(-1.74deg); }
+  68.75% { transform: translateY(3.69px) rotate(-2.68deg); }
+  70.83% { transform: translateY(0.78px) rotate(-2.94deg); }
+  72.92% { transform: translateY(-1.72px) rotate(-2.57deg); }
+  75% { transform: translateY(-3.36px) rotate(-1.74deg); }
+  77.08% { transform: translateY(-3.95px) rotate(-0.71deg); }
+  79.17% { transform: translateY(-3.58px) rotate(0.26deg); }
+  81.25% { transform: translateY(-2.57px) rotate(0.97deg); }
+  83.33% { transform: translateY(-1.29px) rotate(1.31deg); }
+  85.42% { transform: translateY(-0.14px) rotate(1.29deg); }
+  87.5% { transform: translateY(0.64px) rotate(0.99deg); }
+  89.58% { transform: translateY(0.96px) rotate(0.57deg); }
+  91.67% { transform: translateY(0.88px) rotate(0.17deg); }
+  93.75% { transform: translateY(0.58px) rotate(-0.09deg); }
+  95.83% { transform: translateY(0.26px) rotate(-0.17deg); }
+  97.92% { transform: translateY(0.05px) rotate(-0.11deg); }
+  100% { transform: translateY(0.00px) rotate(-0.00deg); }
 }
 
 @keyframes bob {

@@ -2,44 +2,68 @@
 
 import { useRef, type ReactNode } from "react";
 import { useScrollTimeline } from "@/hooks/useScrollTimeline";
-import { ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+
+/** How long a chapter that plays by itself takes to run from 0 to 1, in seconds. */
+const PLAY_SECONDS = 4;
 
 type Props = {
   id: string;
   headingId: string;
-  /** Pin the chapter on desktop while the visitor scrolls through it. */
-  pin: boolean;
-  /** Write progress to `--p` as the chapter scrolls past, without pinning. Used on every screen width. */
+  /** Play once by itself, from 0 to 1, when the chapter comes into view. The visitor does not have to scroll for it. */
+  autoplay: boolean;
+  /** Write progress to `--p` as the chapter scrolls through the viewport. */
   scrub: boolean;
   children: ReactNode;
 };
 
 /**
- * The scrolling part of a chapter. It writes its progress (0 to 1) to the CSS variable `--p`, and charts read it.
- * - `pin`: on desktop the section stays fixed for 1.5 screens of scrolling.
- * - `scrub`: no pinning; progress follows the chapter as it passes through the viewport.
- * Everywhere else, and with reduced motion, `--p` stays at 1 so the full chart shows.
+ * The animated part of a chapter. It writes a number from 0 to 1 to the CSS variable `--p`, and charts read it.
+ * - `autoplay`: runs 0 to 1 once, by time, when the chapter comes into view. Nothing holds the page still.
+ * - `scrub`: 0 to 1 follows the chapter as it passes through the viewport.
+ * With reduced motion, `--p` is never touched and stays at its CSS default of 1, so the finished chart shows.
  */
-export function ChapterShell({ id, headingId, pin, scrub, children }: Props) {
+export function ChapterShell({ id, headingId, autoplay, scrub, children }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useScrollTimeline(
     ref,
-    ({ desktop }) => {
+    () => {
       const el = ref.current;
-      if (!el) return;
-      const pinned = pin && desktop;
-      if (!pinned && !scrub) return;
+      if (!el || (!autoplay && !scrub)) return;
+      const write = (p: number) => el.style.setProperty("--p", p.toFixed(4));
+      write(0);
 
-      el.style.setProperty("--p", "0");
-      ScrollTrigger.create(
-        pinned
-          ? { trigger: el, start: "top top", end: "+=150%", pin: true, onUpdate: (self) => el.style.setProperty("--p", self.progress.toFixed(4)) }
-          : { trigger: el, start: "top 60%", end: "center 35%", onUpdate: (self) => el.style.setProperty("--p", self.progress.toFixed(4)) },
-      );
-      return () => el.style.removeProperty("--p");
+      if (autoplay) {
+        const state = { p: 0 };
+        let tween: gsap.core.Tween | undefined;
+        const trigger = ScrollTrigger.create({
+          trigger: el,
+          start: "top 45%",
+          once: true,
+          onEnter: () => {
+            tween = gsap.to(state, { p: 1, duration: PLAY_SECONDS, ease: "power1.inOut", onUpdate: () => write(state.p) });
+          },
+        });
+        return () => {
+          trigger.kill();
+          tween?.kill();
+          el.style.removeProperty("--p");
+        };
+      }
+
+      const trigger = ScrollTrigger.create({
+        trigger: el,
+        start: "top 60%",
+        end: "center 35%",
+        onUpdate: (self) => write(self.progress),
+      });
+      return () => {
+        trigger.kill();
+        el.style.removeProperty("--p");
+      };
     },
-    [pin, scrub],
+    [autoplay, scrub],
   );
 
   return (
@@ -47,11 +71,7 @@ export function ChapterShell({ id, headingId, pin, scrub, children }: Props) {
       ref={ref}
       id={id}
       aria-labelledby={headingId}
-      className={
-        "px-(--gutter) [--p:1] " +
-        (pin ? "lg:flex lg:min-h-svh lg:items-center " : "") +
-        "py-[clamp(5rem,12vh,10rem)]"
-      }
+      className="px-(--gutter) py-[clamp(5rem,12vh,10rem)] [--p:1]"
     >
       {children}
     </section>

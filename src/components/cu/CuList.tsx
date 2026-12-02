@@ -30,17 +30,30 @@ export function CuList({ units, selectedId, onSelect }: Props) {
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(u.cuId)}
-              className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-water-2 ${selected ? "bg-water-2" : ""}`}
+              className={
+                "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors " +
+                (selected
+                  ? "bg-ink/12 text-ink ring-2 ring-inset ring-ink/70"
+                  : "text-ink-muted hover:bg-water-2 hover:text-ink")
+              }
             >
               <span
                 aria-hidden="true"
-                className="size-3 shrink-0 rounded-full"
+                className={"size-3 shrink-0 rounded-full " + (selected ? "outline-2 outline-offset-2 outline-ink" : "")}
                 style={u.status === "unknown" ? { border: `2px solid ${status.color}` } : { background: status.color }}
               />
-              <span className="min-w-0 flex-1 text-small text-ink">{u.cuName}</span>
+              <span className={"min-w-0 flex-1 text-small " + (selected ? "font-semibold" : "")}>{u.cuName}</span>
               <span className="figures shrink-0 text-small text-ink-faint">
                 {u.streamCount} {u.streamCount === 1 ? "stream" : "streams"}
-                {u.ratio !== null ? ` · ${percent(u.ratio)}` : ""}
+                {u.ratio !== null ? ` \u00b7 ${percent(u.ratio)}` : ""}
+              </span>
+              {/* A tick on the chosen row, so the choice does not rest on color or shade alone. Its space is always kept. */}
+              <span aria-hidden="true" className="size-4 shrink-0">
+                {selected ? (
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 8.5 6.5 12 13 4.5" />
+                  </svg>
+                ) : null}
               </span>
               <span className="sr-only">{status.label}</span>
             </button>

@@ -38,7 +38,7 @@ test.describe("trend chart", () => {
   test("can be read year by year with the arrow keys", async ({ page }) => {
     await page.goto("/");
     const chart = page.getByRole("group", { name: /Line chart/ });
-    const live = page.locator("#trend [aria-live='polite']");
+    const live = chart.locator("[aria-live='polite']"); // the chart's own reading area, not the table hint
     await chart.focus();
 
     await page.keyboard.press("End");
@@ -53,5 +53,22 @@ test.describe("trend chart", () => {
     await page.goto("/");
     await page.locator("#trend summary").click();
     await expect(page.locator("#trend tbody tr")).toHaveCount(years.length);
+  });
+
+  test("lists the newest year first, and the Year heading flips the order", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#trend summary").click();
+    const firstYear = () => page.locator("#trend tbody tr").first().locator("th");
+    const newest = years[years.length - 1].year;
+    const oldest = years[0].year;
+    const header = page.locator("#trend thead th").first();
+
+    await expect(firstYear()).toHaveText(String(newest));
+    await expect(header).toHaveAttribute("aria-sort", "descending");
+    await header.getByRole("button").click();
+    await expect(firstYear()).toHaveText(String(oldest));
+    await expect(header).toHaveAttribute("aria-sort", "ascending");
+    await header.getByRole("button").click();
+    await expect(firstYear()).toHaveText(String(newest));
   });
 });

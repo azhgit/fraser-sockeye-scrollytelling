@@ -2,6 +2,7 @@
 
 import { nf } from "@/lib/data";
 import type { CuDataset } from "@/lib/cuData";
+import { sortByYear, useYearOrder, YearHeader, YearOrderHint } from "../YearOrder";
 import { CuSeriesChart } from "./CuSeriesChart";
 import { percent, STATUS } from "./status";
 
@@ -16,6 +17,7 @@ type Props = {
 /** What the visitor has selected: the CU's name, how it compares with its past, how thin the sample is, and its series. */
 export function CuPanel({ unit, meta, hasBoundary }: Props) {
   const status = STATUS[unit.status];
+  const { newestFirst, toggle, scrollRef } = useYearOrder();
   const [r0, r1] = meta.recent;
   const [b0, b1] = meta.baseline;
   const first = unit.series[0].year;
@@ -67,17 +69,18 @@ export function CuPanel({ unit, meta, hasBoundary }: Props) {
         <summary className="w-fit cursor-pointer underline decoration-ink-faint underline-offset-4 hover:decoration-salmon">
           View {unit.cuName} as a table
         </summary>
-        <div className="mt-3 max-h-60 overflow-auto rounded-lg border border-rule" tabIndex={0} role="region" aria-label={`${unit.cuName} data table`}>
+        <YearOrderHint newestFirst={newestFirst} />
+        <div ref={scrollRef} className="mt-2 max-h-60 overflow-auto rounded-lg border border-rule" tabIndex={0} role="region" aria-label={`${unit.cuName} data table`}>
           <table className="figures w-full border-collapse text-left">
             <caption className="sr-only">Yearly estimates for {unit.cuName}. Years with no data are not listed.</caption>
             <thead className="sticky top-0 bg-water-3 text-ink">
               <tr>
-                <th scope="col" className="px-3 py-2 font-medium">Year</th>
+                <YearHeader newestFirst={newestFirst} onToggle={toggle} />
                 <th scope="col" className="px-3 py-2 text-right font-medium">Estimate</th>
               </tr>
             </thead>
             <tbody>
-              {unit.series.map((p) => (
+              {sortByYear(unit.series, newestFirst).map((p) => (
                 <tr key={p.year} className="border-t border-rule">
                   <th scope="row" className="px-3 py-1.5 font-normal">{p.year}</th>
                   <td className="px-3 py-1.5 text-right">{nf.format(p.total)}</td>

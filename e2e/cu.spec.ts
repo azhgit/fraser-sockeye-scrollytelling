@@ -44,6 +44,30 @@ test.describe("conservation units: list and panel", () => {
     await expect(button).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("shows which unit is chosen in the list with more than a shade of color", async ({ page }) => {
+    await page.goto("/");
+    const chosen = page.locator('#map button[aria-pressed="true"]');
+    const other = page.locator('#map button[aria-pressed="false"]').first();
+    await expect(chosen.locator("svg")).toHaveCount(1); // a tick, which the others do not have
+    await expect(other.locator("svg")).toHaveCount(0);
+    const style = (l: typeof chosen) => l.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, ring: getComputedStyle(el).boxShadow }));
+    const [a, b] = [await style(chosen), await style(other)];
+    expect(a.ring).not.toBe("none"); // an outline around the row
+    expect(b.ring).toBe("none");
+    expect(a.bg).not.toBe(b.bg); // and a different background
+  });
+
+  test("lists the newest year first in a unit's table, and the Year heading flips it", async ({ page }) => {
+    await page.goto("/");
+    const panel = page.locator("#map section[aria-labelledby='cu-panel-title']");
+    await panel.locator("summary").click();
+    const firstYear = () => panel.locator("tbody tr").first().locator("th");
+    const years = mostStreams.series.map((p) => p.year);
+    await expect(firstYear()).toHaveText(String(Math.max(...years)));
+    await panel.locator("thead th").first().getByRole("button").click();
+    await expect(firstYear()).toHaveText(String(Math.min(...years)));
+  });
+
   test("has a table twin with one row for each year that has data", async ({ page }) => {
     await page.goto("/");
     await page.locator("#map section[aria-labelledby='cu-panel-title'] summary").click();

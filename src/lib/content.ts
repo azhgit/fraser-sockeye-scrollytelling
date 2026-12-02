@@ -19,9 +19,10 @@ export type ChapterMeta = {
   title: string;
   visual?: VisualKey;
   layout?: "split" | "full";
-  pin?: boolean;
+  /** Play once by itself when the chapter comes into view. */
+  autoplay?: boolean;
+  /** Follow the scroll position as the chapter passes through the viewport. */
   scrub?: boolean;
-  stickyNarration?: boolean;
   /** Claims in the copy that the data must support. See ClaimId in facts.ts. */
   claims?: string[];
 };
@@ -65,7 +66,7 @@ function parseChapterMeta(raw: unknown, file: string): ChapterMeta {
   if (m.layout !== undefined && m.layout !== "split" && m.layout !== "full") {
     fail(file, 'meta.layout must be "split" or "full".');
   }
-  for (const flag of ["pin", "scrub", "stickyNarration"] as const) {
+  for (const flag of ["autoplay", "scrub"] as const) {
     if (m[flag] !== undefined && typeof m[flag] !== "boolean") fail(file, `meta.${flag} must be true or false.`);
   }
   return { ...base, ...(m as Omit<ChapterMeta, "title" | "claims">) } as ChapterMeta;

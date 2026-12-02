@@ -72,9 +72,8 @@ export default function Home() {
           id={meta.id}
           title={meta.title}
           layout={meta.layout}
-          pin={meta.pin}
+          autoplay={meta.autoplay}
           scrub={meta.scrub}
-          stickyNarration={meta.stickyNarration}
           visual={meta.visual ? visuals[meta.visual] : undefined}
         >
           <Body />
