@@ -1,9 +1,17 @@
 import { Chapter } from "@/components/Chapter";
+import { CountUp } from "@/components/CountUp";
+import { PeakBars } from "@/components/PeakBars";
 import { HeroFish } from "@/components/HeroFish";
 import { RouteMap } from "@/components/RouteMap";
 import { TrendChart } from "@/components/TrendChart";
 import { ROUTE_VIEWBOX, routeEnd, routePath } from "@/lib/route";
+import { cyclePeaks } from "@/lib/cycle";
 import { dataset, lowestYears, nf, peakYear } from "@/lib/data";
+
+/** [2010, 2014, 2018, 2022] -> "2010, 2014, 2018 and 2022" */
+function listYears(ys: number[]) {
+  return ys.length < 2 ? ys.join("") : `${ys.slice(0, -1).join(", ")} and ${ys[ys.length - 1]}`;
+}
 
 export default function Home() {
   const { meta, years } = dataset;
@@ -11,6 +19,15 @@ export default function Home() {
   const last = years[years.length - 1].year;
   const [low1, low2] = lowestYears(dataset, 2);
   const peak = peakYear(dataset);
+  const totalOf = (year: number) => years.find((d) => d.year === year)!.total;
+  const lowYears = [low1.year, low2.year].sort((a, b) => a - b) as [number, number];
+
+  // The four-year rhythm, checked against the data before the page claims it.
+  const cycle = cyclePeaks(years, { startYear: peak.year, step: 4 });
+  const cycleIsRegular = cycle.length >= 3 && cycle.every((c) => c.isLocalMax);
+  const cycleIsDeclining = cycleIsRegular && cycle.every((c, i) => i === 0 || c.total < cycle[i - 1].total);
+  const peakShare = Math.round((cycle[cycle.length - 1].total / cycle[0].total) * 100);
+  const cycleWindow = years.filter((d) => d.year >= peak.year);
   const scopeNote = `Sum of ${meta.streamsIncluded} monitored streams with data in at least ${Math.round(
     meta.minCoverage * 100,
   )}% of years since ${meta.fromYear}. Not the total Fraser sockeye population.`;
@@ -59,12 +76,38 @@ export default function Home() {
         </p>
       </Chapter>
 
-      <Chapter id="low" title="The low point">
+      <Chapter
+        id="low"
+        title={cycleIsDeclining ? "Smaller peaks, a deeper low" : "The low point"}
+        scrub
+        visual={
+          <PeakBars
+            years={cycleWindow}
+            peakYears={cycle.map((c) => c.year)}
+            lowYears={lowYears}
+            scopeNote={scopeNote}
+          />
+        }
+      >
+        {cycleIsRegular ? (
+          <p>
+            Every fourth year the count peaks: {listYears(cycle.map((c) => c.year))}.
+            {cycleIsDeclining ? (
+              <>
+                {" "}Each peak was smaller than the one before. By {cycle[cycle.length - 1].year} the peak
+                was only <CountUp value={peakShare} suffix="%" /> of the {cycle[0].year} peak.
+              </>
+            ) : null}
+          </p>
+        ) : (
+          <p>
+            The count rises and falls from year to year. The highest year was {peak.year}.
+          </p>
+        )}
         <p>
-          The biggest year was {peak.year}, at <span className="figures">{nf.format(peak.total)}</span>.
-          The two smallest were {low1.year} and {low2.year}, at{" "}
-          <span className="figures">{nf.format(low1.total)}</span> and{" "}
-          <span className="figures">{nf.format(low2.total)}</span>.
+          The two lowest years in this series were {lowYears[0]} and {lowYears[1]}, at{" "}
+          <span className="figures">{nf.format(totalOf(lowYears[0]))}</span> and{" "}
+          <span className="figures">{nf.format(totalOf(lowYears[1]))}</span>.
         </p>
       </Chapter>
 

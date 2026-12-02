@@ -8,6 +8,8 @@ type Props = {
   layout?: "split" | "full";
   /** Pin on desktop while scrolling through the chapter. Narrow screens always stack. */
   pin?: boolean;
+  /** Write scroll progress to --p without pinning, on every screen width. */
+  scrub?: boolean;
   /** Keep the narration in view on desktop while a tall visual scrolls past. */
   stickyNarration?: boolean;
   /** The narration, as paragraphs. */
@@ -22,13 +24,14 @@ export function Chapter({
   title,
   layout = "split",
   pin = false,
+  scrub = false,
   stickyNarration = false,
   children,
   visual,
 }: Props) {
   const headingId = `${id}-title`;
   return (
-    <ChapterShell id={id} headingId={headingId} pin={pin}>
+    <ChapterShell id={id} headingId={headingId} pin={pin} scrub={scrub}>
       <div
         className={
           "mx-auto w-full max-w-[88rem] grid gap-12 " +
