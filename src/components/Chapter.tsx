@@ -1,33 +1,30 @@
 import type { ReactNode } from "react";
+import { ChapterShell } from "./ChapterShell";
 
 type Props = {
   id: string;
   title: string;
   /** "split": narration beside the visual. "full": visual spans the width under the narration. */
   layout?: "split" | "full";
+  /** Pin on desktop while scrolling through the chapter. Narrow screens always stack. */
+  pin?: boolean;
   /** The narration, as paragraphs. */
   children: ReactNode;
   /** Chart, map, or artwork. Added by later tasks. */
   visual?: ReactNode;
 };
 
-/**
- * One chapter of the story. Desktop pinning is added later with ScrollTrigger;
- * on narrow screens chapters always stack.
- */
-export function Chapter({ id, title, layout = "split", children, visual }: Props) {
+/** One chapter of the story. Layout lives here; scroll behavior lives in ChapterShell. */
+export function Chapter({ id, title, layout = "split", pin = false, children, visual }: Props) {
   const headingId = `${id}-title`;
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className="px-(--gutter) py-[clamp(5rem,12vh,10rem)]"
-    >
+    <ChapterShell id={id} headingId={headingId} pin={pin}>
       <div
         className={
-          layout === "split"
-            ? "mx-auto grid max-w-[88rem] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
-            : "mx-auto grid max-w-[88rem] gap-12"
+          "mx-auto w-full max-w-[88rem] grid gap-12 " +
+          (layout === "split"
+            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
+            : "")
         }
       >
         <div className="max-w-(--measure)">
@@ -38,6 +35,6 @@ export function Chapter({ id, title, layout = "split", children, visual }: Props
         </div>
         {visual ? <div className="min-w-0">{visual}</div> : null}
       </div>
-    </section>
+    </ChapterShell>
   );
 }

@@ -27,7 +27,7 @@ export default function Home() {
         </p>
       </Chapter>
 
-      <Chapter id="trend" layout="full" title={`${years.length} years of counts`}>
+      <Chapter id="trend" layout="full" pin title={`${years.length} years of counts`}>
         <p>
           Each point is one year. It adds the largest estimate reported for each of{" "}
           {meta.streamsIncluded} monitored streams, {first} to {last}.
